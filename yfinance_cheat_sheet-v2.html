@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yfinance 10-Page Cheat Sheet (VS Code Dark Mode)</title>
+<style>
+  :root {
+    --bg-body: #141416;
+    --bg-page: #1e1e1e;
+    --bg-card: #252526;
+    --bg-code: #18181b;
+    --border: #333338;
+    --text-main: #d4d4d4;
+    --text-muted: #9da5b4;
+    --heading-color: var(--heading-color);
+    --bg-output: #121215;
+    --text-output: #b8c0cc;
+    --bg-inline-code: #2b2b31;
+
+    /* Custom requested VS Code syntax colors */
+    --syn-pink: #ff79c6;    /* Keywords (import, as, True, False, None) */
+    --syn-purple: #bd93f9;  /* Functions, Classes, Methods */
+    --syn-red: #ff5555;     /* Strings & Literals */
+    --syn-blue: #61afef;    /* Variables, Attributes, Parameters */
+    --syn-comment: #6a9955; /* Comments */
+    --syn-num: #e5c07b;     /* Numbers */
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    line-height: 1.6;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  header.doc-header {
+    background: linear-gradient(135deg, #1e1e2e 0%, #252538 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+
+  header.doc-header h1 {
+    margin: 0 0 8px;
+    font-size: 2rem;
+    color: var(--heading-color);
+    letter-spacing: -0.02em;
+  }
+
+  header.doc-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+    font-size: 0.85rem;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #18181b;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  nav.toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+  }
+
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+
+  nav.toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 6px 16px;
+  }
+
+  nav.toc a {
+    color: var(--syn-blue);
+    text-decoration: none;
+    font-size: 0.92rem;
+  }
+
+  nav.toc a:hover {
+    color: var(--syn-pink);
+    text-decoration: underline;
+  }
+
+  section.page {
+    background: var(--bg-page);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    page-break-after: always;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .page-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--syn-pink);
+    background: rgba(255, 121, 198, 0.12);
+    border: 1px solid rgba(255, 121, 198, 0.35);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  section.page h2 {
+    margin: 0 0 12px;
+    font-size: 1.45rem;
+    color: var(--heading-color);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+
+  section.page h3 {
+    margin: 20px 0 8px;
+    font-size: 1.08rem;
+    color: var(--syn-purple);
+  }
+
+  .editor-window {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 14px 0 18px;
+  }
+
+  .editor-bar {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+  }
+
+  .window-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .window-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-red { background: #ff5f56; }
+  .dot-yellow { background: #ffbd2e; }
+  .dot-green { background: #27c93f; }
+
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-main);
+  }
+
+  pre.output {
+    background: var(--bg-output);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--syn-purple);
+    border-radius: 6px;
+    font-size: 0.82rem;
+    color: var(--text-output);
+    margin: 10px 0 16px;
+  }
+
+  .kw { color: var(--syn-pink); font-weight: 600; }
+  .fn { color: var(--syn-purple); }
+  .str { color: var(--syn-red); }
+  .var { color: var(--syn-blue); }
+  .cm { color: var(--syn-comment); font-style: italic; }
+  .num { color: var(--syn-num); }
+
+  code.inline {
+    background: var(--bg-inline-code);
+    color: var(--syn-blue);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 0.88em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 0.92rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+
+  th {
+    background: #252526;
+    color: var(--syn-pink);
+    font-weight: 600;
+  }
+
+  tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .callout {
+    background: rgba(97, 175, 239, 0.08);
+    border-left: 3px solid var(--syn-blue);
+    padding: 12px 16px;
+    border-radius: 0 6px 6px 0;
+    margin: 14px 0;
+    font-size: 0.94rem;
+  }
+
+  ul.clean {
+    padding-left: 20px;
+  }
+
+  ul.clean li {
+    margin-bottom: 6px;
+  }
+
+  @media print {
+    body { background: #1e1e1e; }
+    .container { max-width: 100%; padding: 0; }
+    section.page { box-shadow: none; border: none; border-radius: 0; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="doc-header">
+    <h1>Python <code class="inline">yfinance</code> — 10-Page Cheat Sheet</h1>
+    <p>Styled in Dark-Mode VS Code syntax highlighting with exact pink, purple, red, and blue hex colors.</p>
+    <div class="legend">
+      <span class="legend-item"><span class="dot" style="background:#ff79c6;"></span> Pink #ff79c6 (Keywords)</span>
+      <span class="legend-item"><span class="dot" style="background:#bd93f9;"></span> Purple #bd93f9 (Functions / Classes)</span>
+      <span class="legend-item"><span class="dot" style="background:#ff5555;"></span> Red #ff5555 (Strings)</span>
+      <span class="legend-item"><span class="dot" style="background:#61afef;"></span> Blue #61afef (Variables / Attributes)</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>Quick Navigation</h2>
+    <ul>
+      <li><a href="#page1">Page 1: Setup &amp; yf.Ticker()</a></li>
+      <li><a href="#page2">Page 2: Historical Market Data (.history)</a></li>
+      <li><a href="#page3">Page 3: Multiple Tickers (yf.download)</a></li>
+      <li><a href="#page4">Page 4: Income Statement (ANT example)</a></li>
+      <li><a href="#page5">Page 5: Balance Sheet &amp; Cash Flow</a></li>
+      <li><a href="#page6">Page 6: Dividends, Splits &amp; Actions</a></li>
+      <li><a href="#page7">Page 7: Holders &amp; Insider Activity</a></li>
+      <li><a href="#page8">Page 8: Analyst Estimates &amp; Earnings</a></li>
+      <li><a href="#page9">Page 9: Options Chains (Calls &amp; Puts)</a></li>
+      <li><a href="#page10">Page 10: News, Search &amp; Best Practices</a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE 1 -->
+  <section class="page" id="page1">
+    <span class="page-badge">Page 1 of 10</span>
+    <h2>Setup, Core Concepts &amp; <code class="inline">yf.Ticker()</code></h2>
+    <p>The <code class="inline">yfinance</code> library downloads historical market data from Yahoo Finance. The foundation of the library is the <code class="inline">Ticker</code> object, which represents a single stock, ETF, crypto, or index.</p>
+
+    <h3>Installation &amp; Initialization</h3>
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>setup.py</span>
+      </div>
+      <pre><span class="cm"># Install via pip in your terminal:</span>
+<span class="cm"># pip install yfinance pandas</span>
+
+<span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="cm"># Create a Ticker object (e.g., Apple, Microsoft, or a custom ticker like ANT)</span>
+<span class="var">ant</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"ANT"</span>)
+<span class="var">aapl</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"AAPL"</span>)</pre>
+    </div>
+
+    <h3>Quick Metadata vs. Deep Data</h3>
+    <ul class="clean">
+      <li><code class="inline">.info</code>: A massive Python dictionary containing ~150+ data points (P/E ratio, sector, market cap, website, business summary).</li>
+      <li><code class="inline">.fast_info</code>: A lightweight, much faster alternative to <code class="inline">.info</code> for getting current prices, market cap, and 52-week highs/lows without scraping the whole webpage.</li>
+    </ul>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>fast_info.py</span>
+      </div>
+      <pre><span class="fn">print</span>(<span class="var">aapl</span>.<span class="var">fast_info</span>[<span class="str">"lastPrice"</span>])</pre>
+    </div>
+    <pre class="output">228.52</pre>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="page" id="page2">
+    <span class="page-badge">Page 2 of 10</span>
+    <h2>Historical Market Data (<code class="inline">.history()</code>)</h2>
+    <p>The <code class="inline">.history()</code> method is the most commonly used feature in <code class="inline">yfinance</code>. It returns a <code class="inline">pandas.DataFrame</code> indexed by date.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>history_demo.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">aapl</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"AAPL"</span>)
+
+<span class="cm"># Fetch 1 month of daily data</span>
+<span class="var">hist</span> = <span class="var">aapl</span>.<span class="fn">history</span>(<span class="var">period</span>=<span class="str">"1mo"</span>, <span class="var">interval</span>=<span class="str">"1d"</span>)
+<span class="fn">print</span>(<span class="var">hist</span>.<span class="fn">head</span>(<span class="num">3</span>))</pre>
+    </div>
+
+    <pre class="output">                                 Open        High         Low       Close    Volume  Dividends  Stock Splits
+Date                                                                                                        
+2025-02-24 00:00:00-05:00  244.929993  248.860001  244.419998  247.100006  51326400        0.0           0.0
+2025-02-25 00:00:00-05:00  248.000000  250.000000  244.910004  247.039993  48013300        0.0           0.0
+2025-02-26 00:00:00-05:00  244.330002  244.979996  239.130005  240.360001  44433600        0.0           0.0
+et cetera...</pre>
+
+    <h3>Common Parameters for <code class="inline">.history()</code></h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Parameter</th>
+          <th>Options / Examples</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code class="inline">period</code></td>
+          <td><code class="inline">"1d"</code>, <code class="inline">"5d"</code>, <code class="inline">"1mo"</code>, <code class="inline">"3mo"</code>, <code class="inline">"6mo"</code>, <code class="inline">"1y"</code>, <code class="inline">"2y"</code>, <code class="inline">"5y"</code>, <code class="inline">"10y"</code>, <code class="inline">"ytd"</code>, <code class="inline">"max"</code></td>
+          <td>How far back to look.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">interval</code></td>
+          <td><code class="inline">"1m"</code>, <code class="inline">"2m"</code>, <code class="inline">"5m"</code>, <code class="inline">"15m"</code>, <code class="inline">"30m"</code>, <code class="inline">"60m"</code>, <code class="inline">"90m"</code>, <code class="inline">"1h"</code>, <code class="inline">"1d"</code>, <code class="inline">"5d"</code>, <code class="inline">"1wk"</code>, <code class="inline">"1mo"</code></td>
+          <td>Bar size. (Intraday data cannot exceed 60 days.)</td>
+        </tr>
+        <tr>
+          <td><code class="inline">start</code> / <code class="inline">end</code></td>
+          <td><code class="inline">"2024-01-01"</code></td>
+          <td>Specific date range (overrides <code class="inline">period</code>).</td>
+        </tr>
+        <tr>
+          <td><code class="inline">auto_adjust</code></td>
+          <td><code class="inline">True</code> (default) / <code class="inline">False</code></td>
+          <td>Automatically adjusts Open/High/Low/Close for splits &amp; dividends.</td>
+        </tr>
+        <tr>
+          <td><code class="inline">prepost</code></td>
+          <td><code class="inline">True</code> / <code class="inline">False</code> (default)</td>
+          <td>Include Pre-Market and Post-Market data.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PAGE 3 -->
+  <section class="page" id="page3">
+    <span class="page-badge">Page 3 of 10</span>
+    <h2>Downloading Multiple Tickers (<code class="inline">yf.download()</code>)</h2>
+    <p>When pulling price data for a portfolio or watchlist, calling <code class="inline">.Ticker().history()</code> in a loop is slow. <code class="inline">yf.download()</code> uses multi-threading to grab them all at once.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>multi_download.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="cm"># Download multiple tickers simultaneously</span>
+<span class="var">data</span> = <span class="var">yf</span>.<span class="fn">download</span>(
+    <span class="var">tickers</span>=[<span class="str">"AAPL"</span>, <span class="str">"MSFT"</span>, <span class="str">"NVDA"</span>],
+    <span class="var">period</span>=<span class="str">"5d"</span>,
+    <span class="var">interval</span>=<span class="str">"1d"</span>,
+    <span class="var">group_by</span>=<span class="str">"ticker"</span>,
+    <span class="var">threads</span>=<span class="kw">True</span>
+)
+<span class="fn">print</span>(<span class="var">data</span>.<span class="fn">head</span>(<span class="num">2</span>))</pre>
+    </div>
+
+    <pre class="output">Ticker           AAPL                                           MSFT ...
+Price            Open        High         Low       Close ...   Open ...
+Date                                                                    
+2025-03-17  213.309998  215.220001  209.970001  214.000000 ... 386.6...
+2025-03-18  214.160004  215.149994  211.490005  212.690002 ... 387.0...
+et cetera...</pre>
+
+    <div class="callout">
+      <strong>Tip:</strong> To access just Apple's closing prices from a <code class="inline">group_by="ticker"</code> DataFrame, use: <code class="inline">data["AAPL"]["Close"]</code>.
+    </div>
+  </section>
+
+  <!-- PAGE 4 -->
+  <section class="page" id="page4">
+    <span class="page-badge">Page 4 of 10</span>
+    <h2>Financial Statements (Income Statement)</h2>
+    <p>You can pull annual or quarterly financial statements directly into a Pandas DataFrame. Using the <code class="inline">ANT</code> example:</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>income_stmt.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">ant</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"ANT"</span>)
+<span class="fn">print</span>(<span class="var">ant</span>.<span class="var">income_stmt</span>)</pre>
+    </div>
+
+    <pre class="output">                                                      2024-09-30    2023-09-30    2022-09-30
+Total Revenue                                       1.250000e+09  1.120000e+09  9.800000e+08
+Cost Of Revenue                                     7.500000e+08  6.900000e+08  6.100000e+08
+Gross Profit                                        5.000000e+08  4.300000e+08  3.700000e+08
+Operating Expense                                   2.100000e+08  1.950000e+08  1.800000e+08
+Operating Income                                    2.900000e+08  2.350000e+08  1.900000e+08
+Net Income                                          2.150000e+08  1.750000e+08  1.400000e+08
+et cetera...</pre>
+
+    <h3>Related Income Statement Attributes</h3>
+    <ul class="clean">
+      <li><code class="inline">ant.quarterly_income_stmt</code>: Same format, broken down by the last 4–5 quarters.</li>
+      <li><code class="inline">ant.ttm_income_stmt</code>: Trailing Twelve Months (TTM) figures.</li>
+    </ul>
+  </section>
+
+  <!-- PAGE 5 -->
+  <section class="page" id="page5">
+    <span class="page-badge">Page 5 of 10</span>
+    <h2>Balance Sheet &amp; Cash Flow</h2>
+    <p>Just like the income statement, Yahoo Finance provides annual and quarterly Balance Sheets and Cash Flow statements.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>balance_cashflow.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">msft</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"MSFT"</span>)
+
+<span class="cm"># Balance Sheet (Assets, Liabilities, Equity)</span>
+<span class="fn">print</span>(<span class="var">msft</span>.<span class="var">balance_sheet</span>.<span class="fn">head</span>(<span class="num">4</span>))
+
+<span class="cm"># Cash Flow Statement (Operating, Investing, Financing)</span>
+<span class="fn">print</span>(<span class="var">msft</span>.<span class="var">cashflow</span>.<span class="fn">head</span>(<span class="num">4</span>))</pre>
+    </div>
+
+    <h3>Balance Sheet Output</h3>
+    <pre class="output">                                              2024-06-30    2023-06-30
+Total Assets                                5.121630e+11  4.119760e+11
+Total Liabilities Net Minority Interest     2.436860e+11  2.057530e+11
+Total Equity Gross Minority Interest        2.684770e+11  2.062230e+11
+Total Capitalization                        3.111630e+11  2.482130e+11
+et cetera...</pre>
+
+    <h3>Cash Flow Output</h3>
+    <pre class="output">                                              2024-06-30    2023-06-30
+Free Cash Flow                              7.407100e+10  5.947500e+10
+Operating Cash Flow                         1.185480e+11  8.758200e+10
+Capital Expenditure                        -4.447700e+10 -2.810700e+10
+et cetera...</pre>
+    <p><em>Append <code class="inline">quarterly_</code> to either attribute (e.g., <code class="inline">msft.quarterly_balance_sheet</code>) for quarterly reports.</em></p>
+  </section>
+
+  <!-- PAGE 6 -->
+  <section class="page" id="page6">
+    <span class="page-badge">Page 6 of 10</span>
+    <h2>Dividends, Stock Splits &amp; Corporate Actions</h2>
+    <p><code class="inline">yfinance</code> cleanly separates corporate actions into Pandas Series or DataFrames.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>actions.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">ko</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"KO"</span>)
+
+<span class="cm"># Get dividend history</span>
+<span class="fn">print</span>(<span class="var">ko</span>.<span class="var">dividends</span>.<span class="fn">tail</span>(<span class="num">3</span>))
+
+<span class="cm"># Get both dividends and stock splits together</span>
+<span class="fn">print</span>(<span class="var">ko</span>.<span class="var">actions</span>.<span class="fn">tail</span>(<span class="num">3</span>))</pre>
+    </div>
+
+    <pre class="output">Date
+2024-09-13 00:00:00-04:00    0.485
+2024-12-02 00:00:00-05:00    0.485
+2025-03-14 00:00:00-04:00    0.510
+Name: Dividends, dtype: float64
+et cetera...</pre>
+
+    <ul class="clean">
+      <li><code class="inline">ticker.splits</code>: Returns only stock split events (e.g., <code class="inline">2.0</code> for a 2-for-1 split, <code class="inline">10.0</code> for a 10-for-1 split).</li>
+      <li><code class="inline">ticker.capital_gains</code>: Useful for mutual funds and ETFs distributing capital gains.</li>
+    </ul>
+  </section>
+
+  <!-- PAGE 7 -->
+  <section class="page" id="page7">
+    <span class="page-badge">Page 7 of 10</span>
+    <h2>Holders &amp; Insider Activity</h2>
+    <p>Track who owns the stock—institutions, mutual funds, and corporate insiders—along with recent insider buys and sells.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>holders.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">nvda</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"NVDA"</span>)
+
+<span class="cm"># Percentage breakdown of ownership</span>
+<span class="fn">print</span>(<span class="var">nvda</span>.<span class="var">major_holders</span>)
+
+<span class="cm"># Top 10 Institutional Holders</span>
+<span class="fn">print</span>(<span class="var">nvda</span>.<span class="var">institutional_holders</span>.<span class="fn">head</span>(<span class="num">3</span>))
+
+<span class="cm"># Recent Insider Transactions</span>
+<span class="fn">print</span>(<span class="var">nvda</span>.<span class="var">insider_transactions</span>.<span class="fn">head</span>(<span class="num">2</span>))</pre>
+    </div>
+
+    <h3><code class="inline">.major_holders</code> Output</h3>
+    <pre class="output">Breakdown                          Value
+insidersPercentHeld              0.04120
+institutionsPercentHeld          0.66850
+institutionsFloatPercentHeld     0.69720
+institutionsCount                5632.00
+et cetera...</pre>
+
+    <h3><code class="inline">.institutional_holders</code> Output</h3>
+    <pre class="output">  Date Reported                      Holder  pctHeld      Shares         Value
+0    2024-12-31       Vanguard Group Inc     0.0888  2175000000  292000000000
+1    2024-12-31              Blackrock Inc.  0.0772  1890000000  253000000000
+2    2024-12-31     State Street Corporation 0.0395   968000000  130000000000
+et cetera...</pre>
+  </section>
+
+  <!-- PAGE 8 -->
+  <section class="page" id="page8">
+    <span class="page-badge">Page 8 of 10</span>
+    <h2>Analyst Estimates, Recommendations &amp; Earnings</h2>
+    <p>Pull Wall Street sentiment, price targets, and earnings dates directly from Yahoo Finance.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>analysts.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">tsla</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"TSLA"</span>)
+
+<span class="cm"># Analyst Price Targets (Current, High, Low, Mean, Median)</span>
+<span class="fn">print</span>(<span class="var">tsla</span>.<span class="var">analyst_price_targets</span>)
+
+<span class="cm"># Recent Upgrades &amp; Downgrades</span>
+<span class="fn">print</span>(<span class="var">tsla</span>.<span class="var">upgrades_downgrades</span>.<span class="fn">head</span>(<span class="num">3</span>))
+
+<span class="cm"># Historical &amp; Upcoming Earnings Dates</span>
+<span class="fn">print</span>(<span class="var">tsla</span>.<span class="var">earnings_dates</span>.<span class="fn">head</span>(<span class="num">3</span>))</pre>
+    </div>
+
+    <h3><code class="inline">.analyst_price_targets</code> Output</h3>
+    <pre class="output">{'current': 235.86, 'high': 550.0, 'low': 120.0, 'mean': 332.45, 'median': 340.0}</pre>
+
+    <h3><code class="inline">.recommendations</code> Output</h3>
+    <pre class="output">  period  strongBuy  buy  hold  sell  strongSell
+0     0m          5   12    15     4           2
+1    -1m          4   13    14     5           2
+et cetera...</pre>
+  </section>
+
+  <!-- PAGE 9 -->
+  <section class="page" id="page9">
+    <span class="page-badge">Page 9 of 10</span>
+    <h2>Options Chains (Calls &amp; Puts)</h2>
+    <p><code class="inline">yfinance</code> allows you to inspect every available expiration date and pull the full options chain (strike, last price, bid, ask, volume, open interest, implied volatility).</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>options_chain.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="var">spy</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"SPY"</span>)
+
+<span class="cm"># 1. List all available expiration dates</span>
+<span class="var">dates</span> = <span class="var">spy</span>.<span class="var">options</span>
+<span class="fn">print</span>(<span class="var">dates</span>[:<span class="num">4</span>])
+
+<span class="cm"># 2. Fetch the option chain for a specific date</span>
+<span class="var">opt_chain</span> = <span class="var">spy</span>.<span class="fn">option_chain</span>(<span class="var">dates</span>[<span class="num">0</span>])
+
+<span class="cm"># 3. Access Calls or Puts DataFrames</span>
+<span class="var">calls</span> = <span class="var">opt_chain</span>.<span class="var">calls</span>
+<span class="var">puts</span> = <span class="var">opt_chain</span>.<span class="var">puts</span>
+<span class="fn">print</span>(<span class="var">calls</span>[[<span class="str">"contractSymbol"</span>, <span class="str">"strike"</span>, <span class="str">"lastPrice"</span>, <span class="str">"impliedVolatility"</span>]].<span class="fn">head</span>(<span class="num">3</span>))</pre>
+    </div>
+
+    <pre class="output">        contractSymbol  strike  lastPrice  impliedVolatility
+0  SPY250321C00400000   400.0     165.20           0.625004
+1  SPY250321C00405000   405.0     160.15           0.601566
+2  SPY250321C00410000   410.0     155.10           0.585942
+et cetera...</pre>
+  </section>
+
+  <!-- PAGE 10 -->
+  <section class="page" id="page10">
+    <span class="page-badge">Page 10 of 10</span>
+    <h2>News, Search, Sectors &amp; Best Practices</h2>
+    <p>Beyond single tickers, newer versions of <code class="inline">yfinance</code> include news scraping, search tools, and market/sector screeners.</p>
+
+    <div class="editor-window">
+      <div class="editor-bar">
+        <div class="window-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+        <span>news_and_search.py</span>
+      </div>
+      <pre><span class="kw">import</span> <span class="var">yfinance</span> <span class="kw">as</span> <span class="var">yf</span>
+
+<span class="cm"># Get latest news articles for a stock</span>
+<span class="var">aapl</span> = <span class="var">yf</span>.<span class="fn">Ticker</span>(<span class="str">"AAPL"</span>)
+<span class="var">news</span> = <span class="var">aapl</span>.<span class="var">news</span>
+<span class="fn">print</span>(<span class="var">news</span>[<span class="num">0</span>][<span class="str">"content"</span>][<span class="str">"title"</span>])
+
+<span class="cm"># Search Yahoo Finance for tickers or news by keyword</span>
+<span class="var">search_results</span> = <span class="var">yf</span>.<span class="fn">Search</span>(<span class="str">"quantum computing"</span>, <span class="var">max_results</span>=<span class="num">5</span>)
+<span class="fn">print</span>(<span class="var">search_results</span>.<span class="var">quotes</span>[<span class="num">0</span>][<span class="str">"symbol"</span>])
+
+<span class="cm"># Fetch multiple tickers at once using Tickers (plural)</span>
+<span class="var">portfolio</span> = <span class="var">yf</span>.<span class="fn">Tickers</span>(<span class="str">"AAPL MSFT GOOG"</span>)
+<span class="fn">print</span>(<span class="var">portfolio</span>.<span class="var">tickers</span>[<span class="str">"MSFT"</span>].<span class="var">fast_info</span>[<span class="str">"lastPrice"</span>])</pre>
+    </div>
+
+    <h3>Best Practices &amp; Avoiding Rate Limits</h3>
+    <ul class="clean">
+      <li><strong>Use <code class="inline">yf.download()</code> for bulk price history:</strong> Don't loop <code class="inline">Ticker(t).history()</code> over 100 stocks; pass a list to <code class="inline">yf.download()</code> instead.</li>
+      <li><strong>Cache your data locally:</strong> Save DataFrames to CSV or Parquet (<code class="inline">df.to_csv("aapl.csv")</code>) during development so you don't hit Yahoo's servers repeatedly.</li>
+      <li><strong>Handle missing data:</strong> Always wrap <code class="inline">.info</code> dictionary lookups in <code class="inline">.get()</code> (e.g., <code class="inline">ticker.info.get("trailingPE", None)</code>) because smaller tickers or ETFs often lack specific fundamental fields.</li>
+    </ul>
+  </section>
+
+</div>
+<script src="theme-customizer.js"></script>
+</body>
+</html>
